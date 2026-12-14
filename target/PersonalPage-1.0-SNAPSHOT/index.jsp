@@ -13,5 +13,7 @@
     </head>
     <body>
         <h1>Hello World!</h1>
+        <%String saludo = "Hola desde JAVA";%>
+        <%= saludo %>
     </body>
 </html>
