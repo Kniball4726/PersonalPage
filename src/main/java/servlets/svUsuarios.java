@@ -7,15 +7,16 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import java.util.ArrayList;
 import java.util.List;
+
+import logica.Controladora;
 import logica.Usuarios;
 
 
 
 @WebServlet(name = "svUsuarios", urlPatterns = {"/svUsuarios"})
 public class svUsuarios extends HttpServlet {
-    List<Usuarios> listaUsuarios = new ArrayList<>();
+    Controladora control = new Controladora();
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
        
@@ -27,6 +28,7 @@ public class svUsuarios extends HttpServlet {
         
         HttpSession misession = request.getSession();
         
+        List<Usuarios> listaUsuarios = control.verUsuarios();
         misession.setAttribute("listaUsuarios", listaUsuarios);
         response.sendRedirect("mostrarUsuarios.jsp");
         
@@ -37,14 +39,20 @@ public class svUsuarios extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
             
+            String id = request.getParameter("id");
             String dni = request.getParameter("dni");
             String nombre = request.getParameter("nombre");
             String apellido = request.getParameter("apellido");
             String telefono = request.getParameter("telefono");
             
-           listaUsuarios.add(new Usuarios(1,dni,nombre,apellido,telefono));
-                    
-        
+            Usuarios usu = new Usuarios();
+            usu.setId(id);
+            usu.setDni(dni);
+            usu.setNombre(nombre);
+            usu.setApellido(apellido);
+            usu.setTelefono(telefono);
+            
+            control.crearUsuario(usu);
     }
 
     @Override

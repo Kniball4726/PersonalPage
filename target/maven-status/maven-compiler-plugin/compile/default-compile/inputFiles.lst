@@ -1,4 +1,10 @@
 C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\com\mycompany\personalpage\JakartaRestConfiguration.java
+C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\persistencia\ControladoraPersistencia.java
+C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\logica\Controladora.java
+C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\persistencia\exceptions\NonexistentEntityException.java
+C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\persistencia\exceptions\PreexistingEntityException.java
 C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\servlets\svUsuarios.java
+C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\persistencia\UsuariosJpaController.java
 C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\logica\Usuarios.java
+C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\persistencia\exceptions\IllegalOrphanException.java
 C:\Users\user\Documents\NetBeansProjects\PersonalPage\src\main\java\com\mycompany\personalpage\resources\JakartaEE10Resource.java

@@ -11,7 +11,7 @@ public class Usuarios implements Serializable {
     
     @Id
     @GeneratedValue(strategy=GenerationType.AUTO)
-    private int id;
+    private String id;
     private String dni;
     private String nombre;
     private String apellido;
@@ -20,7 +20,7 @@ public class Usuarios implements Serializable {
     public Usuarios() {
     }
 
-    public Usuarios(int id,String dni, String nombre, String apellido, String telefono) {
+    public Usuarios(String id,String dni, String nombre, String apellido, String telefono) {
         this.id = id;
         this.dni = dni;
         this.nombre = nombre;
@@ -28,11 +28,11 @@ public class Usuarios implements Serializable {
         this.telefono = telefono;
     }
     
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
     
