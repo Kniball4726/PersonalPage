@@ -39,20 +39,19 @@ public class svUsuarios extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
             
-            String id = request.getParameter("id");
             String dni = request.getParameter("dni");
             String nombre = request.getParameter("nombre");
             String apellido = request.getParameter("apellido");
             String telefono = request.getParameter("telefono");
             
             Usuarios usu = new Usuarios();
-            usu.setId(id);
             usu.setDni(dni);
             usu.setNombre(nombre);
             usu.setApellido(apellido);
             usu.setTelefono(telefono);
             
             control.crearUsuario(usu);
+            response.sendRedirect("index.jsp");
     }
 
     @Override

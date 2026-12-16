@@ -16,19 +16,26 @@
     <body>
         <h1>Lista de usuarios registrados</h1>
          <%
-            
-             List<Usuarios> listaUsuarios = (List) request.getSession().getAttribute("listaUsuarios");
-             int contador = 1;
-             for (Usuarios usu : listaUsuarios){
+             List<Usuarios> listaUsuarios = (List<Usuarios>) request.getSession().getAttribute("listaUsuarios");
+             if (listaUsuarios == null || listaUsuarios.isEmpty()) {
+         %>
+            <p>No hay usuarios registrados.</p>
+         <%
+             } else {
+                 int contador = 1;
+                 for (Usuarios usu : listaUsuarios){
          %>
             <p><b>Usuario Nº <%=contador%></b></p>
+            <p>Id: <%=usu.getId()%></p>
             <p>Dni: <%=usu.getDni()%></p>
             <p>Nombre: <%=usu.getNombre()%></p>
             <p>Apellido: <%=usu.getApellido()%></p>
-            <p>telefono: <%=usu.getTelefono()%></p>
+            <p>Telefono: <%=usu.getTelefono()%></p>
             <p>--------------------------------</p>
             <%contador +=1;%>
         
-        <%}%>
+        <%       }
+             }
+        %>
     </body>
 </html>

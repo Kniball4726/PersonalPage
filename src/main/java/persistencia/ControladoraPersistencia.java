@@ -20,6 +20,6 @@ public class ControladoraPersistencia {
     }
     
     public List<Usuarios> verUsuarios(){
-        return usuJpa.findUsuariosEntities(0, 0);
+        return usuJpa.findUsuariosEntities();
     }
 }
