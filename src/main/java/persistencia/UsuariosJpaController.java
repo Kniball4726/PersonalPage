@@ -12,7 +12,12 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.Persistence;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Root;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import logica.Usuarios;
 import persistencia.exceptions.NonexistentEntityException;
 
@@ -32,8 +37,80 @@ public class UsuariosJpaController implements Serializable {
         
     }
 
-    public UsuariosJpaController(){
-        emf = Persistence.createEntityManagerFactory("PersonalPagePU");
+    public UsuariosJpaController() {
+        Map<String, String> overrides = buildPersistenceOverrides(
+                System.getenv("DATABASE_URL"),
+                System.getenv("DB_URL"),
+                System.getenv("DB_USER"),
+                System.getenv("DB_PASSWORD"),
+                System.getenv("DB_DRIVER")
+        );
+        if (overrides.isEmpty()) {
+            emf = Persistence.createEntityManagerFactory("PersonalPagePU");
+        } else {
+            emf = Persistence.createEntityManagerFactory("PersonalPagePU", overrides);
+        }
+    }
+
+    static Map<String, String> buildPersistenceOverrides(
+            String databaseUrl,
+            String dbUrl,
+            String dbUser,
+            String dbPassword,
+            String dbDriver) {
+        Map<String, String> props = new HashMap<>();
+
+        if (databaseUrl != null && !databaseUrl.isBlank()) {
+            String trimmed = databaseUrl.trim();
+            if (trimmed.startsWith("postgres://") || trimmed.startsWith("postgresql://")) {
+                URI uri = URI.create(trimmed);
+                String host = uri.getHost();
+                int port = uri.getPort();
+                String path = uri.getPath();
+                String query = uri.getQuery();
+
+                StringBuilder jdbcUrl = new StringBuilder("jdbc:postgresql://").append(host);
+                if (port != -1) {
+                    jdbcUrl.append(":").append(port);
+                }
+                jdbcUrl.append(path != null ? path : "");
+                if (query != null && !query.isBlank()) {
+                    jdbcUrl.append("?").append(query);
+                }
+
+                props.put("jakarta.persistence.jdbc.url", jdbcUrl.toString());
+                props.put("jakarta.persistence.jdbc.driver", "org.postgresql.Driver");
+
+                String userInfo = uri.getRawUserInfo();
+                if (userInfo != null && !userInfo.isBlank()) {
+                    String[] parts = userInfo.split(":", 2);
+                    props.put("jakarta.persistence.jdbc.user", URLDecoder.decode(parts[0], StandardCharsets.UTF_8));
+                    props.put("jakarta.persistence.jdbc.password",
+                            parts.length > 1 ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8) : "");
+                }
+                return props;
+            }
+            if (trimmed.startsWith("jdbc:")) {
+                dbUrl = trimmed;
+            }
+        }
+
+        if (dbUrl != null && !dbUrl.isBlank()) {
+            props.put("jakarta.persistence.jdbc.url", dbUrl.trim());
+            if (dbUser != null) {
+                props.put("jakarta.persistence.jdbc.user", dbUser);
+            }
+            if (dbPassword != null) {
+                props.put("jakarta.persistence.jdbc.password", dbPassword);
+            }
+            if (dbDriver != null && !dbDriver.isBlank()) {
+                props.put("jakarta.persistence.jdbc.driver", dbDriver.trim());
+            } else if (dbUrl.trim().startsWith("jdbc:postgresql:")) {
+                props.put("jakarta.persistence.jdbc.driver", "org.postgresql.Driver");
+            }
+        }
+
+        return props;
     }
     
     public void create(Usuarios usuarios) {

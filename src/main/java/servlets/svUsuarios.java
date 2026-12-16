@@ -39,6 +39,7 @@ public class svUsuarios extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
             
+            request.setCharacterEncoding("UTF-8");
             String dni = request.getParameter("dni");
             String nombre = request.getParameter("nombre");
             String apellido = request.getParameter("apellido");
@@ -51,7 +52,7 @@ public class svUsuarios extends HttpServlet {
             usu.setTelefono(telefono);
             
             control.crearUsuario(usu);
-            response.sendRedirect("index.jsp");
+            response.sendRedirect("index.jsp?registrado=ok");
     }
 
     @Override
