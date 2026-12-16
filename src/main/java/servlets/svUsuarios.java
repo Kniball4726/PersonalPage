@@ -6,10 +6,16 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
+import java.util.List;
+import logica.Usuarios;
+
+
 
 @WebServlet(name = "svUsuarios", urlPatterns = {"/svUsuarios"})
 public class svUsuarios extends HttpServlet {
-
+    List<Usuarios> listaUsuarios = new ArrayList<>();
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
        
@@ -18,13 +24,27 @@ public class svUsuarios extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+        
+        HttpSession misession = request.getSession();
+        
+        misession.setAttribute("listaUsuarios", listaUsuarios);
+        response.sendRedirect("mostrarUsuarios.jsp");
+        
+        
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+            
+            String dni = request.getParameter("dni");
+            String nombre = request.getParameter("nombre");
+            String apellido = request.getParameter("apellido");
+            String telefono = request.getParameter("telefono");
+            
+           listaUsuarios.add(new Usuarios(1,dni,nombre,apellido,telefono));
+                    
+        
     }
 
     @Override

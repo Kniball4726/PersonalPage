@@ -1,2 +1,10 @@
+logica\Usuarios.class
+persistencia\UsuariosJpaController.class
+persistencia\exceptions\NonexistentEntityException.class
+persistencia\exceptions\PreexistingEntityException.class
 com\mycompany\personalpage\JakartaRestConfiguration.class
 com\mycompany\personalpage\resources\JakartaEE10Resource.class
+persistencia\ControladoraPersistencia.class
+persistencia\exceptions\IllegalOrphanException.class
+logica\Controladora.class
+servlets\svUsuarios.class
