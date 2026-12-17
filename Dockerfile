@@ -1,5 +1,5 @@
 # Etapa 1: Compilar el proyecto con Maven
-FROM maven:3.9-eclipse-temurin-17 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /app
 
 COPY pom.xml .
@@ -9,7 +9,7 @@ COPY src ./src
 RUN mvn clean package -DskipTests -B
 
 # Etapa 2: Ejecutar en Apache Tomcat 10.1 (Jakarta EE 10)
-FROM tomcat:10.1-jdk17
+FROM tomcat:10.1-jdk25-temurin
 
 # Eliminar apps por defecto y permitir puerto dinámico de Render ($PORT)
 RUN rm -rf /usr/local/tomcat/webapps/* \
