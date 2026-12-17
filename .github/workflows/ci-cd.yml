@@ -78,6 +78,7 @@ jobs:
           (cd "$RUNNER_TEMP" && sha512sum --check "${archive}.sha512")
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
           echo "CATALINA_HOME=$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}" >> "$GITHUB_ENV"
+          rm -rf "$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}/webapps/ROOT"
           cp target/PersonalPage-1.0-SNAPSHOT.war "$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}/webapps/ROOT.war"
 
       - name: Start Tomcat with an isolated H2 database
@@ -92,7 +93,7 @@ jobs:
       - name: Wait for the application
         run: |
           for attempt in {1..60}; do
-            if curl --fail --silent http://127.0.0.1:8080/ > /dev/null; then
+            if curl --fail --silent http://127.0.0.1:8080/ | grep --quiet 'Datos del cliente'; then
               exit 0
             fi
             sleep 2
