@@ -16,7 +16,16 @@ import logica.Usuarios;
 
 @WebServlet(name = "svUsuarios", urlPatterns = {"/svUsuarios"})
 public class svUsuarios extends HttpServlet {
-    Controladora control = new Controladora();
+    private final Controladora control;
+
+    public svUsuarios() {
+        this(new Controladora());
+    }
+
+    svUsuarios(Controladora control) {
+        this.control = control;
+    }
+
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
        

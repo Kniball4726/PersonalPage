@@ -26,7 +26,7 @@ Aplicación web para registrar clientes y consultar los usuarios guardados en un
 
 ## Configuración de la base de datos
 
-La unidad de persistencia `PersonalPagePU` está configurada actualmente para conectarse a MySQL en `localhost:3306`, con la base `javaweb` y el usuario `root`. Antes de iniciar la aplicación:
+La unidad de persistencia `PersonalPagePU` usa MySQL en `localhost:3306`, con la base `javaweb` y el usuario `root` como valores predeterminados. La conexión puede sobrescribirse mediante las variables de entorno `DB_URL`, `DB_USER`, `DB_PASSWORD` y `DB_DRIVER`; `DATABASE_URL` también admite URLs PostgreSQL y URLs JDBC.
 
 1. Crea la base de datos:
 
@@ -34,7 +34,7 @@ La unidad de persistencia `PersonalPagePU` está configurada actualmente para co
    CREATE DATABASE javaweb;
    ```
 
-2. Revisa y ajusta la URL, el usuario y la contraseña en [`persistence.xml`](src/main/resources/META-INF/persistence.xml) para que coincidan con tu entorno.
+2. Ajusta la conexión predeterminada en [`persistence.xml`](src/main/resources/META-INF/persistence.xml) o configura las variables de entorno para tu entorno.
 3. La configuración actual deja que JPA genere el esquema (`schema-generation.database.action=create`). Revisa este comportamiento antes de usar datos que quieras conservar.
 
 No guardes credenciales reales en el repositorio.
@@ -64,7 +64,35 @@ docker build -t personalpage .
 docker run --name personalpage -p 8080:8080 -e PORT=8080 personalpage
 ```
 
-Abre `http://localhost:8080/`. La aplicación dentro del contenedor no puede usar `localhost` para llegar a un MySQL instalado en tu máquina: `localhost` apunta al propio contenedor. Para este caso, configura la URL JDBC de [`persistence.xml`](src/main/resources/META-INF/persistence.xml) con un host accesible desde el contenedor (por ejemplo, `host.docker.internal` en Docker Desktop) y reconstruye la imagen. También puedes usar un servidor MySQL accesible desde la red del contenedor.
+Abre `http://localhost:8080/`. La aplicación dentro del contenedor no puede usar `localhost` para llegar a un MySQL instalado en tu máquina: `localhost` apunta al propio contenedor. Configura `DB_URL`, `DB_USER` y `DB_PASSWORD` con una base accesible desde el contenedor (por ejemplo, `host.docker.internal` en Docker Desktop). No guardes contraseñas reales en el repositorio.
+
+## Pruebas y CI/CD
+
+Las pruebas unitarias se ejecutan con:
+
+```bash
+mvn test
+```
+
+La suite completa incluye pruebas de integración con MySQL mediante Testcontainers y requiere Docker:
+
+```bash
+mvn verify
+```
+
+Las pruebas de navegador requieren Docker y Node.js:
+
+```bash
+docker compose up --build --detach --wait
+cd e2e
+npm ci
+npx playwright install chromium
+npm test
+cd ..
+docker compose down --volumes
+```
+
+GitHub Actions ejecuta `mvn verify` y las pruebas E2E en cada pull request y push a `master`. Los pushes que pasan ambas suites publican la imagen en GitHub Container Registry (`ghcr.io`). Para exigir los checks antes de integrar cambios, configura protección de rama en GitHub. El workflow publica la imagen, pero no la despliega a un proveedor de hosting.
 
 ## Estructura principal
 
