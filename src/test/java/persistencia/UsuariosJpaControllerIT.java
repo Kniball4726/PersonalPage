@@ -11,21 +11,11 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Testcontainers
 class UsuariosJpaControllerIT {
-
-    @Container
-    private static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.4")
-            .withDatabaseName("javaweb")
-            .withUsername("test-user")
-            .withPassword("test-password");
 
     private static EntityManagerFactory entityManagerFactory;
     private UsuariosJpaController controller;
@@ -33,10 +23,12 @@ class UsuariosJpaControllerIT {
     @BeforeAll
     static void createEntityManagerFactory() {
         Map<String, Object> properties = new HashMap<>();
-        properties.put("jakarta.persistence.jdbc.url", MYSQL.getJdbcUrl());
-        properties.put("jakarta.persistence.jdbc.user", MYSQL.getUsername());
-        properties.put("jakarta.persistence.jdbc.password", MYSQL.getPassword());
-        properties.put("jakarta.persistence.jdbc.driver", "com.mysql.cj.jdbc.Driver");
+        properties.put("jakarta.persistence.jdbc.url",
+                "jdbc:h2:mem:javaweb;MODE=MySQL;DB_CLOSE_DELAY=-1");
+        properties.put("jakarta.persistence.jdbc.user", "sa");
+        properties.put("jakarta.persistence.jdbc.password", "");
+        properties.put("jakarta.persistence.jdbc.driver", "org.h2.Driver");
+        properties.put("eclipselink.target-database", "MySQL");
         properties.put("jakarta.persistence.schema-generation.database.action", "drop-and-create");
         entityManagerFactory = Persistence.createEntityManagerFactory("PersonalPagePU", properties);
     }

@@ -11,7 +11,7 @@ class UsuariosJpaControllerOverridesTest {
     @Test
     void emptyEnvironmentLeavesPersistenceDefaultsUnchanged() {
         Map<String, String> overrides = UsuariosJpaController.buildPersistenceOverrides(
-                null, null, null, null, null);
+                null, null, null, null, null, null);
 
         assertTrue(overrides.isEmpty());
     }
@@ -23,7 +23,8 @@ class UsuariosJpaControllerOverridesTest {
                 " jdbc:mysql://database:3306/javaweb ",
                 "test-user",
                 "test-password",
-                "com.mysql.cj.jdbc.Driver");
+                "com.mysql.cj.jdbc.Driver",
+                "MySQL");
 
         assertEquals("jdbc:mysql://database:3306/javaweb",
                 overrides.get("jakarta.persistence.jdbc.url"));
@@ -31,12 +32,14 @@ class UsuariosJpaControllerOverridesTest {
         assertEquals("test-password", overrides.get("jakarta.persistence.jdbc.password"));
         assertEquals("com.mysql.cj.jdbc.Driver",
                 overrides.get("jakarta.persistence.jdbc.driver"));
+        assertEquals("MySQL", overrides.get("eclipselink.target-database"));
     }
 
     @Test
     void postgresDatabaseUrlIsConvertedAndCredentialsAreDecoded() {
         Map<String, String> overrides = UsuariosJpaController.buildPersistenceOverrides(
                 "postgresql://test%40example.com:p%40ss@database:5432/javaweb?sslmode=require",
+                null,
                 null,
                 null,
                 null,

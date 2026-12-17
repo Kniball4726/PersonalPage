@@ -26,7 +26,7 @@ Aplicación web para registrar clientes y consultar los usuarios guardados en un
 
 ## Configuración de la base de datos
 
-La unidad de persistencia `PersonalPagePU` usa MySQL en `localhost:3306`, con la base `javaweb` y el usuario `root` como valores predeterminados. La conexión puede sobrescribirse mediante las variables de entorno `DB_URL`, `DB_USER`, `DB_PASSWORD` y `DB_DRIVER`; `DATABASE_URL` también admite URLs PostgreSQL y URLs JDBC.
+La unidad de persistencia `PersonalPagePU` usa MySQL en `localhost:3306`, con la base `javaweb` y el usuario `root` como valores predeterminados. La conexión puede sobrescribirse mediante las variables de entorno `DB_URL`, `DB_USER`, `DB_PASSWORD`, `DB_DRIVER` y, opcionalmente, `DB_PLATFORM`; `DATABASE_URL` también admite URLs PostgreSQL y URLs JDBC.
 
 1. Crea la base de datos:
 
@@ -74,13 +74,13 @@ Las pruebas unitarias se ejecutan con:
 mvn test
 ```
 
-La suite completa incluye pruebas de integración con MySQL mediante Testcontainers y requiere Docker:
+La suite completa incluye pruebas de persistencia con H2 en modo de compatibilidad MySQL y no requiere Docker:
 
 ```bash
 mvn verify
 ```
 
-Las pruebas de navegador requieren Docker y Node.js:
+Las pruebas con H2 no sustituyen una validación contra el servidor MySQL de producción. Para probar la aplicación localmente con MySQL y el contenedor incluido, ejecuta las pruebas de navegador con Docker y Node.js:
 
 ```bash
 docker compose up --build --detach --wait
@@ -92,7 +92,7 @@ cd ..
 docker compose down --volumes
 ```
 
-GitHub Actions ejecuta `mvn verify` y las pruebas E2E en cada pull request y push a `master`. Los pushes que pasan ambas suites publican la imagen en GitHub Container Registry (`ghcr.io`). Para exigir los checks antes de integrar cambios, configura protección de rama en GitHub. El workflow publica la imagen, pero no la despliega a un proveedor de hosting.
+GitHub Actions ejecuta `mvn verify` y las pruebas E2E en cada pull request y push a `master`. Los pushes que pasan ambas suites publican el WAR como artefacto descargable de la ejecución. Para exigir los checks antes de integrar cambios, configura protección de rama en GitHub. El workflow no despliega a un proveedor de hosting.
 
 ## Estructura principal
 

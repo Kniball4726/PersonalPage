@@ -43,7 +43,8 @@ public class UsuariosJpaController implements Serializable {
                 System.getenv("DB_URL"),
                 System.getenv("DB_USER"),
                 System.getenv("DB_PASSWORD"),
-                System.getenv("DB_DRIVER")
+                System.getenv("DB_DRIVER"),
+                System.getenv("DB_PLATFORM")
         );
         if (overrides.isEmpty()) {
             emf = Persistence.createEntityManagerFactory("PersonalPagePU");
@@ -57,8 +58,13 @@ public class UsuariosJpaController implements Serializable {
             String dbUrl,
             String dbUser,
             String dbPassword,
-            String dbDriver) {
+            String dbDriver,
+            String dbPlatform) {
         Map<String, String> props = new HashMap<>();
+
+        if (dbPlatform != null && !dbPlatform.isBlank()) {
+            props.put("eclipselink.target-database", dbPlatform.trim());
+        }
 
         if (databaseUrl != null && !databaseUrl.isBlank()) {
             String trimmed = databaseUrl.trim();

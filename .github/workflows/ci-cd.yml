@@ -27,6 +27,13 @@ jobs:
       - name: Verify project
         run: mvn --batch-mode --no-transfer-progress verify
 
+      - name: Save WAR for delivery
+        uses: actions/upload-artifact@v4
+        with:
+          name: war-candidate
+          path: target/PersonalPage-1.0-SNAPSHOT.war
+          if-no-files-found: error
+
   e2e:
     name: Browser tests
     runs-on: ubuntu-latest
@@ -34,6 +41,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -50,8 +64,30 @@ jobs:
         working-directory: e2e
         run: npx playwright install --with-deps chromium
 
-      - name: Start MySQL and the application
-        run: docker compose up --build --detach --wait
+      - name: Build WAR with the H2 test driver
+        run: mvn --batch-mode --no-transfer-progress -Pe2e -DskipTests package
+
+      - name: Download Tomcat
+        env:
+          TOMCAT_VERSION: "10.1.63"
+        run: |
+          archive="apache-tomcat-${TOMCAT_VERSION}.tar.gz"
+          url="https://dlcdn.apache.org/tomcat/tomcat-10/v${TOMCAT_VERSION}/bin/${archive}"
+          curl --fail --location --silent --show-error "$url" --output "$RUNNER_TEMP/$archive"
+          curl --fail --location --silent --show-error "${url}.sha512" --output "$RUNNER_TEMP/${archive}.sha512"
+          (cd "$RUNNER_TEMP" && sha512sum --check "${archive}.sha512")
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
+          echo "CATALINA_HOME=$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}" >> "$GITHUB_ENV"
+          cp target/PersonalPage-1.0-SNAPSHOT.war "$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}/webapps/ROOT.war"
+
+      - name: Start Tomcat with an isolated H2 database
+        run: |
+          export DB_URL='jdbc:h2:mem:javaweb;MODE=MySQL;DB_CLOSE_DELAY=-1'
+          export DB_USER=sa
+          export DB_PASSWORD=''
+          export DB_DRIVER=org.h2.Driver
+          export DB_PLATFORM=MySQL
+          "$CATALINA_HOME/bin/catalina.sh" run > "$RUNNER_TEMP/tomcat.log" 2>&1 &
 
       - name: Wait for the application
         run: |
@@ -61,45 +97,41 @@ jobs:
             fi
             sleep 2
           done
-          docker compose logs
+          tail -n 200 "$RUNNER_TEMP/tomcat.log"
           exit 1
 
       - name: Run browser tests
         working-directory: e2e
         run: npm test
 
-      - name: Show service logs on failure
+      - name: Show Tomcat logs on failure
         if: failure()
-        run: docker compose logs --no-color
+        run: tail -n 200 "$RUNNER_TEMP/tomcat.log"
 
-      - name: Stop services
-        if: always()
-        run: docker compose down --volumes --remove-orphans
+      - name: Save Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/test-results/
+          if-no-files-found: ignore
 
-  publish:
-    name: Publish image to GHCR
+  deliver:
+    name: Deliver verified WAR
     runs-on: ubuntu-latest
     needs: [verify, e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-    permissions:
-      contents: read
-      packages: write
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - name: Download verified WAR
+        uses: actions/download-artifact@v4
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          name: war-candidate
+          path: dist
 
-      - name: Build and publish image
-        env:
-          IMAGE_NAME: ghcr.io/${{ github.repository }}
-        run: |
-          IMAGE_NAME="${IMAGE_NAME,,}"
-          docker build --tag "$IMAGE_NAME:$GITHUB_SHA" --tag "$IMAGE_NAME:latest" .
-          docker push "$IMAGE_NAME:$GITHUB_SHA"
-          docker push "$IMAGE_NAME:latest"
+      - name: Upload delivery artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PersonalPage-${{ github.sha }}
+          path: dist/PersonalPage-1.0-SNAPSHOT.war
+          if-no-files-found: error
+          retention-days: 30
